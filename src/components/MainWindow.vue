@@ -85,6 +85,7 @@ onMounted(async () => {
     <!-- Action Buttons -->
     <div class="flex gap-3">
       <button
+        aria-label="禁用当前代理"
         class="flex-1 px-4 py-2 bg-red-500 text-white rounded font-medium hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         :disabled="isLoading || !appState?.proxy_enabled"
         @click="handleDisableProxy"
@@ -92,6 +93,7 @@ onMounted(async () => {
         禁用代理
       </button>
       <button
+        aria-label="恢复上次使用的代理"
         class="flex-1 px-4 py-2 bg-green-500 text-white rounded font-medium hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         :disabled="isLoading || appState?.proxy_enabled"
         @click="handleRestoreProxy"
@@ -99,6 +101,7 @@ onMounted(async () => {
         恢复代理
       </button>
       <button
+        aria-label="最小化窗口"
         class="px-4 py-2 bg-gray-200 text-gray-700 rounded font-medium hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         :disabled="isLoading"
         @click="handleMinimize"

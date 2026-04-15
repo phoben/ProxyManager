@@ -55,6 +55,7 @@ async function handleToggle(targetId: string) {
         type="checkbox"
         :checked="isTargetEnabled(target.id)"
         :disabled="isLoading"
+        :aria-label="`启用 ${target.name}`"
         class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
         @change="handleToggle(target.id)"
       />
