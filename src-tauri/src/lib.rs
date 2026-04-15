@@ -1,6 +1,7 @@
 pub mod models;
 pub mod modules;
 pub mod commands;
+pub mod tray;
 
 use std::sync::Mutex;
 
@@ -27,6 +28,18 @@ pub fn run() {
             commands::remove_custom_proxy_source,
             commands::get_all_status,
         ])
+        .on_window_event(|window, event| {
+            // Hide window instead of closing when user clicks close button
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                window.hide().unwrap();
+                api.prevent_close();
+            }
+        })
+        .setup(|app| {
+            // Create system tray
+            tray::create_tray(app.handle())?;
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
