@@ -1,7 +1,21 @@
 pub mod config_files;
 pub mod system_proxy;
 pub mod env_vars;
+pub mod git_config;
+pub mod npm_config;
+pub mod docker_config;
+pub mod pip_config;
+pub mod vscode_config;
+pub mod jetbrains_config;
+pub mod process_checker;
 
 pub use config_files::*;
 pub use system_proxy::*;
 pub use env_vars::*;
+pub use git_config::*;
+pub use npm_config::*;
+pub use docker_config::*;
+pub use pip_config::*;
+pub use vscode_config::*;
+pub use jetbrains_config::*;
+pub use process_checker::*;

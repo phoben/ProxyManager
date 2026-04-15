@@ -10,14 +10,22 @@ interface TargetConfig {
   id: string;
   name: string;
   description: string;
+  category: 'system' | 'tools' | 'ide';
 }
 
 const targets: TargetConfig[] = [
-  { id: 'windows_system_proxy', name: 'Windows 系统代理', description: '系统级代理设置' },
-  { id: 'user_env_vars', name: '用户环境变量', description: 'HTTP_PROXY, HTTPS_PROXY 等' },
-  { id: 'system_env_vars', name: '系统环境变量', description: '全局环境变量设置' },
-  { id: 'git', name: 'Git', description: 'Git 代理配置' },
-  { id: 'npm', name: 'NPM', description: 'NPM 代理配置' },
+  // System level
+  { id: 'windows_system_proxy', name: 'Windows 系统代理', description: '系统级代理设置', category: 'system' },
+  { id: 'user_env_vars', name: '用户环境变量', description: 'HTTP_PROXY, HTTPS_PROXY 等', category: 'system' },
+  // Developer tools
+  { id: 'git', name: 'Git', description: '.gitconfig 代理配置', category: 'tools' },
+  { id: 'npm', name: 'NPM', description: '.npmrc 代理配置', category: 'tools' },
+  { id: 'docker', name: 'Docker', description: 'Docker Desktop 代理', category: 'tools' },
+  { id: 'pip', name: 'pip', description: 'pip.ini 代理配置', category: 'tools' },
+  // IDEs
+  { id: 'vscode', name: 'VS Code', description: 'settings.json 代理', category: 'ide' },
+  { id: 'cursor', name: 'Cursor', description: 'Cursor settings.json', category: 'ide' },
+  { id: 'jetbrains', name: 'JetBrains IDEs', description: 'IntelliJ IDEA, PyCharm 等', category: 'ide' },
 ];
 
 function getSyncStatus(targetId: string): 'synced' | 'not_synced' | 'error' | 'disabled' {
@@ -30,7 +38,6 @@ function getSyncStatus(targetId: string): 'synced' | 'not_synced' | 'error' | 'd
   }
 
   // Placeholder logic - in real implementation, this would check actual sync status
-  // For now, return 'synced' if proxy is enabled and target is enabled
   return 'synced';
 }
 
@@ -39,32 +46,47 @@ async function handleToggle(targetId: string) {
     await toggleTarget(targetId);
   }
 }
+
+function getCategoryName(category: string): string {
+  switch (category) {
+    case 'system': return '系统级配置';
+    case 'tools': return '开发工具';
+    case 'ide': return 'IDE 配置';
+    default: return '';
+  }
+}
 </script>
 
 <template>
-  <div class="space-y-2">
+  <div class="space-y-4">
     <h3 class="text-sm font-semibold text-gray-700 mb-3">配置目标</h3>
 
-    <div
-      v-for="target in targets"
-      :key="target.id"
-      class="flex items-center gap-3 p-2 rounded hover:bg-gray-50 transition-colors"
-    >
-      <input
-        type="checkbox"
-        :checked="isTargetEnabled(target.id)"
-        :disabled="isLoading"
-        :aria-label="`启用 ${target.name}`"
-        class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
-        @change="handleToggle(target.id)"
-      />
-
-      <div class="flex-1 min-w-0">
-        <div class="font-medium text-gray-900">{{ target.name }}</div>
-        <div class="text-xs text-gray-500">{{ target.description }}</div>
+    <div v-for="category in ['system', 'tools', 'ide']" :key="category" class="space-y-2">
+      <div class="text-xs text-gray-500 uppercase tracking-wide mb-1">
+        {{ getCategoryName(category) }}
       </div>
 
-      <StatusBadge :status="getSyncStatus(target.id)" />
+      <div
+        v-for="target in targets.filter(t => t.category === category)"
+        :key="target.id"
+        class="flex items-center gap-3 p-2 rounded hover:bg-gray-50 transition-colors"
+      >
+        <input
+          type="checkbox"
+          :checked="isTargetEnabled(target.id)"
+          :disabled="isLoading"
+          :aria-label="`启用 ${target.name}`"
+          class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+          @change="handleToggle(target.id)"
+        />
+
+        <div class="flex-1 min-w-0">
+          <div class="font-medium text-gray-900">{{ target.name }}</div>
+          <div class="text-xs text-gray-500">{{ target.description }}</div>
+        </div>
+
+        <StatusBadge :status="getSyncStatus(target.id)" />
+      </div>
     </div>
   </div>
 </template>

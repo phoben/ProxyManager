@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useProxyStore } from '../composables/useProxyStore';
 
-const { allSources, appState, switchProxy, isLoading } = useProxyStore();
+const { allSources, appState, switchProxy, isLoading, getProcessStatus } = useProxyStore();
 
 function getProxyUrl(source: typeof allSources.value[0]): string {
   return `http://127.0.0.1:${source.http_port}`;
@@ -11,6 +11,12 @@ function handleSelect(sourceId: string) {
   if (sourceId !== appState.value?.active_source_id && !isLoading.value) {
     switchProxy(sourceId);
   }
+}
+
+function getRunningStatus(sourceId: string): 'running' | 'not_running' | 'unknown' {
+  const status = getProcessStatus(sourceId);
+  if (!status) return 'unknown';
+  return status.is_running ? 'running' : 'not_running';
 }
 </script>
 
@@ -56,9 +62,30 @@ function handleSelect(sourceId: string) {
         </div>
       </div>
 
-      <div class="text-xs text-gray-400">
-        <!-- Placeholder for running status -->
-        -
+      <!-- Process running status -->
+      <div class="flex items-center gap-1.5 text-xs">
+        <span
+          v-if="source.process_name"
+          class="flex items-center gap-1"
+          :class="{
+            'text-green-600': getRunningStatus(source.id) === 'running',
+            'text-gray-400': getRunningStatus(source.id) === 'not_running',
+            'text-gray-300': getRunningStatus(source.id) === 'unknown'
+          }"
+        >
+          <span
+            class="w-2 h-2 rounded-full"
+            :class="{
+              'bg-green-500': getRunningStatus(source.id) === 'running',
+              'bg-gray-400': getRunningStatus(source.id) === 'not_running',
+              'bg-gray-300': getRunningStatus(source.id) === 'unknown'
+            }"
+          ></span>
+          <span v-if="getRunningStatus(source.id) === 'running'">运行中</span>
+          <span v-else-if="getRunningStatus(source.id) === 'not_running'">未运行</span>
+          <span v-else>-</span>
+        </span>
+        <span v-else class="text-gray-400">-</span>
       </div>
     </div>
   </div>

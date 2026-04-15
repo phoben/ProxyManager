@@ -17,6 +17,7 @@ winreg = "0.52"
 winapi = { version = "0.3", features = ["winuser", "wininet"] }
 dirs = "5.0"
 chrono = { version = "0.4", features = ["serde"] }
+sysinfo = "0.30"
 
 [features]
 default = ["custom-protocol"]

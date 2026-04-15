@@ -59,6 +59,60 @@ pub fn get_env_proxy_status() -> Result<EnvProxyStatus, String> {
     get_user_env_proxy_status()
 }
 
+/// Returns Git proxy status
+#[tauri::command]
+pub fn get_git_proxy_status() -> Result<GitProxyStatus, String> {
+    crate::modules::git_config::get_git_proxy_status()
+}
+
+/// Returns npm proxy status
+#[tauri::command]
+pub fn get_npm_proxy_status() -> Result<NpmProxyStatus, String> {
+    crate::modules::npm_config::get_npm_proxy_status()
+}
+
+/// Returns Docker proxy status
+#[tauri::command]
+pub fn get_docker_proxy_status() -> Result<DockerProxyStatus, String> {
+    crate::modules::docker_config::get_docker_proxy_status()
+}
+
+/// Returns pip proxy status
+#[tauri::command]
+pub fn get_pip_proxy_status() -> Result<PipProxyStatus, String> {
+    crate::modules::pip_config::get_pip_proxy_status()
+}
+
+/// Returns VS Code proxy status
+#[tauri::command]
+pub fn get_vscode_proxy_status() -> Result<VsCodeProxyStatus, String> {
+    crate::modules::vscode_config::get_vscode_proxy_status()
+}
+
+/// Returns Cursor proxy status
+#[tauri::command]
+pub fn get_cursor_proxy_status() -> Result<VsCodeProxyStatus, String> {
+    crate::modules::vscode_config::get_cursor_proxy_status()
+}
+
+/// Returns JetBrains proxy status
+#[tauri::command]
+pub fn get_jetbrains_proxy_status() -> Result<JetBrainsProxyStatus, String> {
+    crate::modules::jetbrains_config::get_jetbrains_proxy_status()
+}
+
+/// Check process status for all sources
+#[tauri::command]
+pub fn get_process_status(state: State<'_, Mutex<AppData>>) -> Result<Vec<ProcessStatus>, String> {
+    let data = state.lock().map_err(|e| format!("Failed to lock state: {}", e))?;
+    let all_sources: Vec<ProxySource> = data.sources.presets
+        .iter()
+        .chain(data.sources.customs.iter())
+        .cloned()
+        .collect();
+    Ok(check_all_sources(&all_sources))
+}
+
 /// Applies the selected proxy source to system and environment
 #[tauri::command]
 pub fn switch_proxy_source(
@@ -88,11 +142,28 @@ pub fn switch_proxy_source(
                 set_user_env_proxy(&http_url, &https_url)?;
             }
             "git" => {
-                // Git config will be handled separately
-                // For now, we set environment variables which git respects
+                set_git_proxy(&http_url, &https_url)?;
             }
             "npm" => {
-                // npm respects environment variables
+                set_npm_proxy(&http_url, &https_url)?;
+            }
+            "docker" => {
+                set_docker_proxy(&http_url, &https_url)?;
+            }
+            "pip" => {
+                set_pip_proxy(&http_url)?;
+            }
+            "vscode" => {
+                set_vscode_proxy(&http_url)?;
+            }
+            "cursor" => {
+                set_cursor_proxy(&http_url)?;
+            }
+            "jetbrains" => {
+                // Extract host and port from URL
+                let host = "127.0.0.1";
+                let port = source.http_port;
+                set_jetbrains_proxy(host, port)?;
             }
             _ => {}
         }
@@ -122,8 +193,26 @@ pub fn disable_proxy(state: State<'_, Mutex<AppData>>) -> Result<(), String> {
             "user_env_vars" => {
                 clear_user_env_proxy()?;
             }
-            "git" | "npm" => {
-                // These rely on environment variables, already handled
+            "git" => {
+                clear_git_proxy()?;
+            }
+            "npm" => {
+                clear_npm_proxy()?;
+            }
+            "docker" => {
+                clear_docker_proxy()?;
+            }
+            "pip" => {
+                clear_pip_proxy()?;
+            }
+            "vscode" => {
+                clear_vscode_proxy()?;
+            }
+            "cursor" => {
+                clear_cursor_proxy()?;
+            }
+            "jetbrains" => {
+                clear_jetbrains_proxy()?;
             }
             _ => {}
         }

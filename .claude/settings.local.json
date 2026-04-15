@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(export PATH=\"$HOME/scoop/apps/mingw/current/bin:$HOME/.cargo/bin:$PATH\")",
+      "Bash(~/.cargo/bin/cargo.exe check *)",
+      "Bash(~/.cargo/bin/cargo.exe tauri *)"
+    ]
+  }
+}
