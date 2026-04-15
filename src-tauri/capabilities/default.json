@@ -9,10 +9,8 @@
     "core:window:allow-show",
     "core:window:allow-hide",
     "core:window:allow-close",
-    "core:tray:allow-new",
-    "core:tray:allow-set-icon",
-    "core:tray:allow-set-menu",
-    "core:tray:allow-on-click",
-    "core:tray:allow-on-menu-event"
+    "core:tray:default",
+    "core:menu:default",
+    "core:event:default"
   ]
 }

@@ -142,7 +142,7 @@ pub fn disable_proxy(state: State<'_, Mutex<AppData>>) -> Result<(), String> {
 /// Restores the last used proxy
 #[tauri::command]
 pub fn restore_proxy(state: State<'_, Mutex<AppData>>) -> Result<(), String> {
-    let mut data = state.lock().map_err(|e| format!("Failed to lock state: {}", e))?;
+    let data = state.lock().map_err(|e| format!("Failed to lock state: {}", e))?;
 
     let last_source_id = data.state.last_active_source_id.clone()
         .ok_or("No previous proxy to restore")?;

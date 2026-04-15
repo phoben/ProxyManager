@@ -1,3 +1,3 @@
 fn main() {
-    proxy_manager_lib::run()
+    proxy_manager::run()
 }

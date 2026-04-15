@@ -86,16 +86,16 @@ pub fn disable_system_proxy() -> Result<(), String> {
 /// Notifies Windows that proxy settings have changed
 /// Uses WinINet API to trigger immediate refresh
 fn notify_system_proxy_changed() -> Result<(), String> {
-    use winapi::um::wininet::{InternetSetOption, INTERNET_OPTION_SETTINGS_CHANGED, INTERNET_OPTION_REFRESH};
+    use winapi::um::wininet::{InternetSetOptionA, INTERNET_OPTION_SETTINGS_CHANGED, INTERNET_OPTION_REFRESH};
 
     unsafe {
         // INTERNET_OPTION_SETTINGS_CHANGED: Informs system that settings changed
-        if InternetSetOption(std::ptr::null_mut(), INTERNET_OPTION_SETTINGS_CHANGED, std::ptr::null_mut(), 0) == 0 {
+        if InternetSetOptionA(std::ptr::null_mut(), INTERNET_OPTION_SETTINGS_CHANGED, std::ptr::null_mut(), 0) == 0 {
             return Err("Failed to notify Windows of settings change".to_string());
         }
 
         // INTERNET_OPTION_REFRESH: Forces immediate refresh of proxy settings
-        if InternetSetOption(std::ptr::null_mut(), INTERNET_OPTION_REFRESH, std::ptr::null_mut(), 0) == 0 {
+        if InternetSetOptionA(std::ptr::null_mut(), INTERNET_OPTION_REFRESH, std::ptr::null_mut(), 0) == 0 {
             return Err("Failed to refresh Windows proxy settings".to_string());
         }
     }

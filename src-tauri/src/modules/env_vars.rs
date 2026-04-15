@@ -134,7 +134,7 @@ fn broadcast_env_change() -> Result<(), String> {
     let env_str = OsStr::new("Environment");
     let env_wide: Vec<u16> = env_str.encode_wide().chain(std::iter::once(0)).collect();
 
-    let mut result: u32 = 0;
+    let mut result: usize = 0;
 
     unsafe {
         // SendMessageTimeoutW returns 0 on failure
@@ -145,7 +145,7 @@ fn broadcast_env_change() -> Result<(), String> {
             env_wide.as_ptr() as isize,
             SMTO_ABORTIFHUNG,
             5000,  // 5 second timeout
-            &mut result as *mut u32,
+            &mut result as *mut usize,
         );
 
         if ret == 0 {
