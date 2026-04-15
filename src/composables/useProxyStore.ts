@@ -1,6 +1,6 @@
 import { ref, computed } from 'vue';
 import { invoke } from '@tauri-apps/api/core';
-import type { ProxySourcesConfig, ProxySource, AllStatus, AppState } from '../types';
+import type { ProxySourcesConfig, AllStatus, AppState } from '../types';
 
 // Reactive state
 const proxySources = ref<ProxySourcesConfig>({ presets: [], customs: [] });

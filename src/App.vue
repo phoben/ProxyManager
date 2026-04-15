@@ -1,13 +1,7 @@
 <script setup lang="ts">
-// Placeholder for Proxy Manager App
+import MainWindow from './components/MainWindow.vue';
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-100">
-    <h1 class="text-2xl font-bold text-center p-4">Proxy Manager</h1>
-    <p class="text-center text-gray-600">Initializing...</p>
-  </div>
+  <MainWindow />
 </template>
-
-<style scoped>
-</style>

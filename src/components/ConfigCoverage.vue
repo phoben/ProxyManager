@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { useConfigStore } from '../composables/useConfigStore';
 import { useProxyStore } from '../composables/useProxyStore';
 import StatusBadge from './StatusBadge.vue';
 
-const { appConfig, toggleTarget, isTargetEnabled, isLoading } = useConfigStore();
-const { allStatus, appState } = useProxyStore();
+const { toggleTarget, isTargetEnabled, isLoading } = useConfigStore();
+const { appState } = useProxyStore();
 
 interface TargetConfig {
   id: string;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useProxyStore } from '../composables/useProxyStore';
 
-const { allSources, activeSource, appState, switchProxy, isLoading } = useProxyStore();
+const { allSources, appState, switchProxy, isLoading } = useProxyStore();
 
 function getProxyUrl(source: typeof allSources.value[0]): string {
   return `http://127.0.0.1:${source.http_port}`;
