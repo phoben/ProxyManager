@@ -1,7 +1,3 @@
-mod models;
-mod modules;
-mod commands;
-
 fn main() {
-    println!("Proxy Manager");
+    proxy_manager_lib::run()
 }
