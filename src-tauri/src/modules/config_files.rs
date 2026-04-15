@@ -4,13 +4,14 @@ use serde::de::DeserializeOwned;
 use serde::Serialize;
 use dirs::data_local_dir;
 
-pub fn get_app_data_dir() -> PathBuf {
-    let base = data_local_dir().expect("Failed to get data directory");
-    base.join("ProxyManager")
+pub fn get_app_data_dir() -> Result<PathBuf, String> {
+    let base = data_local_dir()
+        .ok_or_else(|| "Failed to get system data directory".to_string())?;
+    Ok(base.join("ProxyManager"))
 }
 
 pub fn ensure_app_data_dir() -> Result<PathBuf, String> {
-    let dir = get_app_data_dir();
+    let dir = get_app_data_dir()?;
     if !dir.exists() {
         fs::create_dir_all(&dir)
             .map_err(|e| format!("Failed to create app data directory: {}", e))?;
@@ -19,7 +20,7 @@ pub fn ensure_app_data_dir() -> Result<PathBuf, String> {
 }
 
 pub fn read_json_file<T: DeserializeOwned>(filename: &str) -> Result<T, String> {
-    let dir = get_app_data_dir();
+    let dir = get_app_data_dir()?;
     let path = dir.join(filename);
 
     if !path.exists() {
@@ -34,9 +35,7 @@ pub fn read_json_file<T: DeserializeOwned>(filename: &str) -> Result<T, String> 
 }
 
 pub fn write_json_file<T: Serialize>(filename: &str, data: &T) -> Result<(), String> {
-    ensure_app_data_dir()?;
-
-    let dir = get_app_data_dir();
+    let dir = ensure_app_data_dir()?;
     let path = dir.join(filename);
 
     let content = serde_json::to_string_pretty(data)
@@ -53,10 +52,16 @@ pub fn ensure_config_with_default<T: DeserializeOwned + Default + Serialize>(
 
     match read_json_file::<T>(filename) {
         Ok(config) => Ok(config),
-        Err(_) => {
-            let default = T::default();
-            write_json_file(filename, &default)?;
-            Ok(default)
+        Err(e) => {
+            // Only create default if file doesn't exist
+            if e.contains("does not exist") {
+                let default = T::default();
+                write_json_file(filename, &default)?;
+                Ok(default)
+            } else {
+                // Propagate other errors (permission, parse errors, etc.)
+                Err(e)
+            }
         }
     }
 }
